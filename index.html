@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Directions Dialogue Practice</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f2f5f7;
+        padding: 40px;
+    }
+    .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        max-width: 750px;
+        margin: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1 {
+        text-align: center;
+    }
+    .question {
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+    button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        background-color: #f9f9f9;
+        cursor: pointer;
+        font-size: 15px;
+    }
+    button:hover {
+        background-color: #e6f0ff;
+    }
+    .correct {
+        background-color: #c8f7c5 !important;
+        border-color: green;
+    }
+    .incorrect {
+        background-color: #f7c5c5 !important;
+        border-color: red;
+    }
+    .feedback {
+        margin-top: 15px;
+        font-weight: bold;
+    }
+    .script {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Asking for Directions</h1>
+    <div id="quiz"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="script" id="script"></div>
+</div>
+
+<script>
+const questions = [
+{
+    question: "Local: Hi there. You look a little lost. Can I help you?",
+    options: [
+        "Yes, I lost my phone.",
+        "Excuse me, yes please.",
+        "Where is lost?"
+    ],
+    answer: 1
+},
+{
+    question: "Local: Sure. Where are you trying to go?",
+    options: [
+        "I go yesterday.",
+        "Turn left please.",
+        "I’m looking for a pharmacy."
+    ],
+    answer: 2
+},
+{
+    question: "Local: Go straight for two blocks, then turn left at the intersection.",
+    options: [
+        "Sorry, what does 'intersection' mean?",
+        "I don’t like blocks.",
+        "Go right?"
+    ],
+    answer: 0
+},
+{
+    question: "Local: A block is the distance between two streets.",
+    options: [
+        "Street is big.",
+        "Okay, so I go straight for two blocks and turn left?",
+        "I don’t want a block."
+    ],
+    answer: 1
+},
+{
+    question: "Local: It’s about a five-minute walk.",
+    options: [
+        "Five minutes yesterday.",
+        "Thank you so much!",
+        "Is it far from here?"
+    ],
+    answer: 1
+}
+];
+
+const fullScript = `
+<h2>Full Dialogue Script (English)</h2>
+
+<p><strong>Local:</strong> Hi there. You look a little lost. Can I help you?</p>
+<p><strong>Student:</strong> Excuse me, yes please.</p>
+
+<p><strong>Local:</strong> Sure. Where are you trying to go?</p>
+<p><strong>Student:</strong> I’m looking for a pharmacy.</p>
+
+<p><strong>Local:</strong> Go straight for two blocks, then turn left at the intersection.</p>
+<p><strong>Student:</strong> Sorry, what does "intersection" mean?</p>
+
+<p><strong>Local:</strong> It’s where two streets cross.</p>
+<p><strong>Student:</strong> Okay. So I go straight for two blocks and turn left?</p>
+
+<p><strong>Local:</strong> That’s right.</p>
+<p><strong>Student:</strong> Is it far from here?</p>
+
+<p><strong>Local:</strong> It’s about a five-minute walk.</p>
+<p><strong>Student:</strong> Thank you so much!</p>
+
+<p><strong>Local:</strong> You’re welcome!</p>
+
+<hr>
+
+<h2>Traducción al Español</h2>
+
+<p><strong>Local:</strong> Hola. Parece que estás un poco perdido/a. ¿Puedo ayudarte?</p>
+<p><strong>Estudiante:</strong> Disculpe, sí por favor.</p>
+
+<p><strong>Local:</strong> Claro. ¿A dónde estás tratando de ir?</p>
+<p><strong>Estudiante:</strong> Estoy buscando una farmacia.</p>
+
+<p><strong>Local:</strong> Sigue derecho por dos cuadras, luego gira a la izquierda en la intersección.</p>
+<p><strong>Estudiante:</strong> Perdón, ¿qué significa "intersection"?</p>
+
+<p><strong>Local:</strong> Es donde dos calles se cruzan.</p>
+<p><strong>Estudiante:</strong> Está bien. Entonces sigo derecho dos cuadras y giro a la izquierda, ¿correcto?</p>
+
+<p><strong>Local:</strong> Correcto.</p>
+<p><strong>Estudiante:</strong> ¿Está lejos de aquí?</p>
+
+<p><strong>Local:</strong> Está como a cinco minutos caminando.</p>
+<p><strong>Estudiante:</strong> ¡Muchas gracias!</p>
+
+<p><strong>Local:</strong> ¡De nada!</p>
+`;
+
+let currentQuestion = 0;
+
+function loadQuestion() {
+    const quizDiv = document.getElementById("quiz");
+    const feedbackDiv = document.getElementById("feedback");
+
+    feedbackDiv.innerHTML = "";
+
+    if (currentQuestion < questions.length) {
+        const q = questions[currentQuestion];
+        quizDiv.innerHTML = `
+            <div class="question">${q.question}</div>
+            ${q.options.map((option, index) =>
+                `<button onclick="checkAnswer(${index})">${option}</button>`
+            ).join("")}
+        `;
+    } else {
+        showScript();
+    }
+}
+
+function checkAnswer(selected) {
+    const correct = questions[currentQuestion].answer;
+    const buttons = document.querySelectorAll("button");
+    const feedbackDiv = document.getElementById("feedback");
+
+    if (selected === correct) {
+        buttons[selected].classList.add("correct");
+        feedbackDiv.innerHTML = "Correct! Moving to next part...";
+        feedbackDiv.style.color = "green";
+        setTimeout(() => {
+            currentQuestion++;
+            loadQuestion();
+        }, 1200);
+    } else {
+        buttons[selected].classList.add("incorrect");
+        feedbackDiv.innerHTML = "Try again.";
+        feedbackDiv.style.color = "red";
+    }
+}
+
+function showScript() {
+    document.getElementById("quiz").innerHTML = "<h2>Great job!</h2>";
+    const scriptDiv = document.getElementById("script");
+    scriptDiv.style.display = "block";
+    scriptDiv.innerHTML = fullScript;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
